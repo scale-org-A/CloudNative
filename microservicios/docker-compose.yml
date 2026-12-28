@@ -1,0 +1,51 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  ms-productor-mensajes:
+    build: ./ms-productor-mensajes
+    container_name: ms-productor-mensajes
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_APPLICATION_NAME: ms-productor-mensajes
+      SERVER_PORT: 8080
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+    depends_on:
+      - rabbitmq
+      - redis
+
+  ms-consumidor-mensajes:
+    build: ./ms-consumidor-mensajes
+    container_name: ms-consumidor-mensajes
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_APPLICATION_NAME: ms-consumidor-mensajes
+      SERVER_PORT: 8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+    depends_on:
+      - rabbitmq
+      - redis
